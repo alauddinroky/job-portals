@@ -4,8 +4,9 @@ import React, { useState, useEffect } from 'react';
 import { useParams } from 'next/navigation';
 import { doc, getDoc } from 'firebase/firestore';
 import { db } from '../../../lib/firebase'; 
+
 const PublicApplicationForm = () => {
-  const { jobid } = useParams(); // Grab the [jobId] from the route
+  const { jobid } = useParams();
   const [job, setJob] = useState(null);
   const [loadingJob, setLoadingJob] = useState(true);
 
@@ -24,7 +25,6 @@ const PublicApplicationForm = () => {
   useEffect(() => {
     const fetchJob = async () => {
       try {
-        console.log('first')
         const jobRef = doc(db, 'jobPosts', jobid);
         const jobSnap = await getDoc(jobRef);
 
@@ -114,29 +114,44 @@ const PublicApplicationForm = () => {
 
   if (loadingJob) {
     return (
-      <div className="min-h-screen flex items-center justify-center">
-        <p>Loading job...</p>
+      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-indigo-600 mx-auto"></div>
+          <p className="mt-4 text-gray-600">Loading job information...</p>
+        </div>
       </div>
     );
   }
 
   if (!job) {
     return (
-      <div className="min-h-screen flex items-center justify-center">
-        <p>Job not found</p>
+      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+        <div className="max-w-md w-full bg-white rounded-xl shadow-md p-6 text-center">
+          <div className="text-gray-400 text-5xl mb-4">🔍</div>
+          <h2 className="text-xl font-bold text-gray-900 mb-2">Job Not Found</h2>
+          <p className="text-gray-700">The job you're trying to apply for doesn't exist or may have been removed.</p>
+        </div>
       </div>
     );
   }
 
   if (isSubmitted) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-accent p-6">
-        <div className="w-full max-w-xl rounded-xl bg-white p-8 shadow-2xl text-center">
-          <h1 className="mt-4 text-3xl font-bold text-textPrimary">
+      <div className="min-h-screen bg-gray-50 flex items-center justify-center p-6">
+        <div className="w-full max-w-md bg-white rounded-xl shadow-lg p-8 text-center">
+          <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-6">
+            <svg className="w-8 h-8 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M5 13l4 4L19 7"></path>
+            </svg>
+          </div>
+          <h1 className="text-2xl font-bold text-gray-900 mb-2">
             Application Submitted!
           </h1>
-          <p className="mt-2 text-lg text-gray-600">
-            Thank you for applying for {job.title}. We will review your application shortly.
+          <p className="text-gray-600 mb-6">
+            Thank you for applying for the <span className="font-semibold">{job.title}</span> position.
+          </p>
+          <p className="text-sm text-gray-500">
+            We will review your application and contact you if you're selected for an interview.
           </p>
         </div>
       </div>
@@ -144,101 +159,169 @@ const PublicApplicationForm = () => {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-accent p-6">
-      <div className="w-full max-w-xl rounded-xl bg-white p-8 shadow-2xl sm:p-10">
-        <div className="text-center mb-8">
-          <h1 className="text-3xl font-bold text-textPrimary">
-            Apply for {job.title}
+    <div className="min-h-screen bg-gray-50 py-12 px-4 sm:px-6 lg:px-8">
+      <div className="max-w-2xl mx-auto">
+        <div className="text-center mb-10">
+          <h1 className="text-3xl font-extrabold text-gray-900">
+            Apply for Position
           </h1>
-          <p className="text-sm text-gray-500 mt-2">
-            {job.location} • {job.salary}
-          </p>
+          <div className="mt-4">
+            <h2 className="text-xl font-semibold text-indigo-600">{job.title}</h2>
+            <div className="mt-2 flex items-center justify-center text-sm text-gray-500">
+              <svg className="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path>
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path>
+              </svg>
+              <span>{job.location}</span>
+              {job.salary && (
+                <>
+                  <span className="mx-2">•</span>
+                  <svg className="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                  </svg>
+                  <span>{job.salary}</span>
+                </>
+              )}
+            </div>
+          </div>
         </div>
 
-        <form onSubmit={handleSubmit} className="space-y-6">
-          {isError && (
-            <div className="bg-red-100 border-l-4 border-red-500 text-red-700 p-4" role="alert">
-              <p className="font-bold">Error</p>
-              <p>Something went wrong with your submission. Please try again.</p>
+        <div className="bg-white shadow rounded-lg overflow-hidden">
+          <div className="px-6 py-5 border-b border-gray-200">
+            <h3 className="text-lg font-medium text-gray-900">Application Form</h3>
+            <p className="mt-1 text-sm text-gray-500">Please fill out all required fields to submit your application.</p>
+          </div>
+          
+          <form onSubmit={handleSubmit} className="px-6 py-6 space-y-6">
+            {isError && (
+              <div className="bg-red-50 border-l-4 border-red-400 p-4 rounded" role="alert">
+                <div className="flex">
+                  <div className="flex-shrink-0">
+                    <svg className="h-5 w-5 text-red-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path>
+                    </svg>
+                  </div>
+                  <div className="ml-3">
+                    <p className="text-sm text-red-700">
+                      Something went wrong with your submission. Please try again.
+                    </p>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* Full Name */}
+            <div>
+              <label htmlFor="name" className="block text-sm font-medium text-gray-700">
+                Full Name <span className="text-red-500">*</span>
+              </label>
+              <div className="mt-1">
+                <input
+                  id="name"
+                  name="name"
+                  type="text"
+                  value={formData.name}
+                  onChange={handleChange}
+                  required
+                  className="block w-full rounded-md border-gray-300 shadow-sm focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm py-2 px-3 border"
+                  placeholder="Enter your full name"
+                />
+              </div>
             </div>
-          )}
 
-          {/* Full Name */}
-          <div>
-            <label htmlFor="name" className="block text-sm font-medium text-textPrimary mb-1">
-              Full Name
-            </label>
-            <input
-              id="name"
-              name="name"
-              type="text"
-              value={formData.name}
-              onChange={handleChange}
-              required
-              className="mt-1 block w-full rounded-md border border-border bg-white px-3 py-2 text-textPrimary shadow-sm focus:border-secondary focus:ring-secondary sm:text-sm"
-            />
-          </div>
+            {/* Email */}
+            <div>
+              <label htmlFor="email" className="block text-sm font-medium text-gray-700">
+                Email Address <span className="text-red-500">*</span>
+              </label>
+              <div className="mt-1">
+                <input
+                  id="email"
+                  name="email"
+                  type="email"
+                  value={formData.email}
+                  onChange={handleChange}
+                  required
+                  className="block w-full rounded-md border-gray-300 shadow-sm focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm py-2 px-3 border"
+                  placeholder="Enter your email address"
+                />
+              </div>
+            </div>
 
-          {/* Email */}
-          <div>
-            <label htmlFor="email" className="block text-sm font-medium text-textPrimary mb-1">
-              Email Address
-            </label>
-            <input
-              id="email"
-              name="email"
-              type="email"
-              value={formData.email}
-              onChange={handleChange}
-              required
-              className="mt-1 block w-full rounded-md border border-border bg-white px-3 py-2 text-textPrimary shadow-sm focus:border-secondary focus:ring-secondary sm:text-sm"
-            />
-          </div>
+            {/* Cover Letter */}
+            <div>
+              <label htmlFor="coverLetter" className="block text-sm font-medium text-gray-700">
+                Cover Letter
+              </label>
+              <div className="mt-1">
+                <textarea
+                  id="coverLetter"
+                  name="coverLetter"
+                  rows="4"
+                  value={formData.coverLetter}
+                  onChange={handleChange}
+                  className="block w-full rounded-md border-gray-300 shadow-sm focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm py-2 px-3 border"
+                  placeholder="Tell us why you're interested in this position..."
+                />
+              </div>
+              <p className="mt-1 text-sm text-gray-500">Optional but recommended</p>
+            </div>
 
-          {/* Cover Letter */}
-          <div>
-            <label htmlFor="coverLetter" className="block text-sm font-medium text-textPrimary mb-1">
-              Cover Letter (Optional)
-            </label>
-            <textarea
-              id="coverLetter"
-              name="coverLetter"
-              rows="4"
-              value={formData.coverLetter}
-              onChange={handleChange}
-              className="mt-1 block w-full rounded-md border border-border bg-white px-3 py-2 text-textPrimary shadow-sm focus:border-secondary focus:ring-secondary sm:text-sm"
-            />
-          </div>
+            {/* Resume Upload */}
+            <div>
+              <label className="block text-sm font-medium text-gray-700">
+                Resume/CV <span className="text-red-500">*</span>
+              </label>
+              <div className="mt-1 flex justify-center px-6 pt-5 pb-6 border-2 border-gray-300 border-dashed rounded-md">
+                <div className="space-y-1 text-center">
+                  <svg className="mx-auto h-12 w-12 text-gray-400" stroke="currentColor" fill="none" viewBox="0 0 48 48" aria-hidden="true">
+                    <path d="M28 8H12a4 4 0 00-4 4v20m32-12v8m0 0v8a4 4 0 01-4 4H12a4 4 0 01-4-4v-4m32-4l-3.172-3.172a4 4 0 00-5.656 0L28 28M8 32l9.172-9.172a4 4 0 015.656 0L28 28m0 0l4 4m4-24h8m-4-4v8m-12 4h.02" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+                  </svg>
+                  <div className="flex text-sm text-gray-600">
+                    <label htmlFor="resume-upload" className="relative cursor-pointer bg-white rounded-md font-medium text-indigo-600 hover:text-indigo-500 focus-within:outline-none focus-within:ring-2 focus-within:ring-offset-2 focus-within:ring-indigo-500">
+                      <span>Upload a PDF file</span>
+                      <input
+                        id="resume-upload"
+                        type="file"
+                        name="resume"
+                        accept=".pdf"
+                        onChange={handleFileChange}
+                        required
+                        className="sr-only"
+                      />
+                    </label>
+                    <p className="pl-1">or drag and drop</p>
+                  </div>
+                  <p className="text-xs text-gray-500">{resumeName}</p>
+                  <p className="text-xs text-gray-500">PDF up to 10MB</p>
+                </div>
+              </div>
+            </div>
 
-          {/* Resume */}
-          <div>
-            <label className="block text-sm font-medium text-textPrimary mb-1">
-              Resume/CV (PDF only)
-            </label>
-            <input
-              id="resume-upload"
-              type="file"
-              name="resume"
-              accept=".pdf"
-              onChange={handleFileChange}
-              required
-              className="block w-full text-sm text-gray-500"
-            />
-            <p className="text-xs text-gray-500 mt-1">{resumeName}</p>
-          </div>
+            {/* Submit Button */}
+            <div className="pt-6">
+              <button
+                type="submit"
+                disabled={isLoading}
+                className="w-full flex justify-center py-3 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 disabled:opacity-75 disabled:cursor-not-allowed"
+              >
+                {isLoading ? (
+                  <>
+                    <svg className="animate-spin -ml-1 mr-2 h-4 w-4 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                      <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+                      <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                    </svg>
+                    Processing...
+                  </>
+                ) : 'Submit Application'}
+              </button>
+            </div>
+          </form>
+        </div>
 
-          {/* Submit */}
-          <div>
-            <button
-              type="submit"
-              disabled={isLoading}
-              className={`flex w-full justify-center rounded-md px-4 py-2 text-sm font-medium text-white shadow-sm
-                ${isLoading ? 'bg-primary cursor-not-allowed opacity-70' : 'bg-primary hover:bg-secondary'}`}
-            >
-              {isLoading ? 'Submitting...' : 'Submit Application'}
-            </button>
-          </div>
-        </form>
+        <div className="mt-6 text-center text-sm text-gray-500">
+          <p>Your application will be reviewed by our hiring team. We'll contact you if you're selected for an interview.</p>
+        </div>
       </div>
     </div>
   );

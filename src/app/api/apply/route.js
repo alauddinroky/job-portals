@@ -19,9 +19,8 @@ export async function POST(request) {
     // For local development, we use a simple, hardcoded collection name.
     // In a production environment, you might use a more structured path
     // or an environment variable for the collection name.
-    const pathDB = `applications`
-    const applicationsCollection = collection(db, pathDB);
-
+    const pathDB = `applicants/${jobId}/applications`
+    const applicationsCollection = collection(db, pathDB)
     const payload = {
       jobId,
       name,

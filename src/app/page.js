@@ -153,7 +153,7 @@ export default function HomePage() {
               }
             ].map((testimonial, index) => (
               <div key={index} className="bg-white p-4 sm:p-6 rounded-2xl shadow-md">
-                <div className="text-indigo-400 text-3xl sm:text-4xl mb-3 sm:mb-4">"</div>
+                <div className="text-indigo-400 text-3xl sm:text-4xl mb-3 sm:mb-4">&quot;</div>
                 <p className="text-gray-600 text-sm sm:text-base italic mb-4 sm:mb-6">{testimonial.quote}</p>
                 <div>
                   <p className="font-semibold text-gray-900 text-sm sm:text-base">{testimonial.author}</p>
